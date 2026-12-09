@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoSort — Daveyton Waste-Sorting Adventure</title>
+  <!-- Load Fredoka & Nunito for playful, high-legibility Toca Boca-style child-friendly typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Nunito', 'sans-serif'],
+            body: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            crisp: '#FFFDF9',
+            beige: '#F6EFE2',
+            beigeDeep: '#ECE1CC',
+            forest: '#1E5631',
+            forestDark: '#143B21',
+            burnt: '#D95D1E',
+            burntDark: '#A84310',
+            toySky: '#38BDF8',
+            toySun: '#FACC15',
+            toyBerry: '#FB7185',
+            toyMint: '#34D399',
+            ink: '#1E2923',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Playful Toca Boca-inspired chunky outlines, tactile toy buttons, and joyful motion */
+    :root {
+      --outline: #1E2923;
+      --forest: #1E5631;
+      --forest-dark: #143B21;
+      --burnt: #D95D1E;
+      --burnt-dark: #A84310;
+      --beige: #F6EFE2;
+      --beige-deep: #ECE1CC;
+      --crisp: #FFFDF9;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #FFFDF9;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(250, 204, 21, 0.16) 0, transparent 26%),
+        radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.15) 0, transparent 28%),
+        radial-gradient(circle at 82% 88%, rgba(52, 211, 153, 0.15) 0, transparent 30%);
+      color: var(--outline);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+
+    .toy-card {
+      background-color: var(--beige);
+      border: 3px solid var(--outline);
+      border-radius: 28px;
+      box-shadow: 0 6px 0 var(--outline);
+    }
+
+    .toy-white-card {
+      background-color: var(--crisp);
+      border: 3px solid var(--outline);
+      border-radius: 24px;
+      box-shadow: 0 5px 0 var(--outline);
+    }
+
+    .toy-btn {
+      border: 3px solid var(--outline);
+      border-radius: 22px;
+      box-shadow: 0 5px 0 var(--outline);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .toy-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--outline);
+    }
+
+    .toy-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--outline);
+    }
+
+    .toy-btn:disabled {
+      opacity: 0.72;
+      cursor: default;
+    }
+
+    .btn-burnt {
+      background-color: var(--burnt);
+      color: #FFFFFF;
+    }
+
+    .btn-burnt:hover:not(:disabled) {
+      background-color: #E56829;
+    }
+
+    .btn-forest {
+      background-color: var(--forest);
+      color: #FFFFFF;
+    }
+
+    .btn-forest:hover:not(:disabled) {
+      background-color: #25683C;
+    }
+
+    .btn-beige {
+      background-color: var(--beige-deep);
+      color: var(--outline);
+    }
+
+    .bin-card {
+      border: 3px solid var(--outline);
+      border-radius: 24px;
+      box-shadow: 0 5px 0 var(--outline);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.15s ease;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bin-card:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 9px 0 var(--outline);
+    }
+
+    .bin-card:active:not(:disabled) {
+      transform: translateY(3px) scale(0.99);
+      box-shadow: 0 2px 0 var(--outline);
+    }
+
+    .bin-card:disabled {
+      cursor: default;
+    }
+
+    .bin-selected-correct {
+      outline: 4px solid #16A34A;
+      outline-offset: 2px;
+      background-color: #DCFCE7 !important;
+    }
+
+    .bin-selected-wrong {
+      outline: 4px solid #D95D1E;
+      outline-offset: 2px;
+      background-color: #FFEDD5 !important;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.86) rotate(-2deg); opacity: 0; }
+      70% { transform: scale(1.04) rotate(1deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .animate-float {
+      animation: gentleBounce 2.6s ease-in-out infinite;
+    }
+
+    .nav-pill.active-tab {
+      background-color: var(--forest);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 var(--outline);
+    }
+  </style>
+</head>
+<body class="text-ink antialiased selection:bg-toySun selection:text-ink">
+  <div id="app" class="min-h-screen flex flex-col max-w-2xl mx-auto px-3 sm:px-5 py-3 sm:py-5">
+
+    <!-- TOP HEADER: Brand, Zero-PII Pill, Anonymous Session Stats & View Switcher -->
+    <header class="toy-white-card px-3.5 py-3 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          id="brandHomeBtn"
+          class="flex items-center gap-2.5 text-left focus:outline-none group"
+          aria-label="Go to EcoSort Welcome Screen"
+        >
+          <!-- Toca Boca-style happy EcoSort mascot badge -->
+          <div class="w-12 h-12 rounded-2xl bg-forest border-[3px] border-ink shadow-[0_3px_0_#1E2923] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <circle cx="18" cy="19" r="12" fill="#34D399" stroke="#1E2923" stroke-width="2.5"/>
+              <path d="M18 7C18 3.5 22 2.5 24 5C21.5 7.5 19.5 7.5 18 7Z" fill="#FACC15" stroke="#1E2923" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="14" cy="17.5" r="2.2" fill="#1E2923"/>
+              <circle cx="22" cy="17.5" r="2.2" fill="#1E2923"/>
+              <circle cx="14.7" cy="16.8" r="0.8" fill="#FFFFFF"/>
+              <circle cx="22.7" cy="16.8" r="0.8" fill="#FFFFFF"/>
+              <path d="M14.5 22C16 24.3 20 24.3 21.5 22" stroke="#1E2923" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="11.2" cy="20.5" r="1.8" fill="#FB7185" opacity="0.8"/>
+              <circle cx="24.8" cy="20.5" r="1.8" fill="#FB7185" opacity="0.8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-display text-2xl font-bold tracking-tight text-forest leading-none">EcoSort</span>
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-toySun border-2 border-ink text-ink">DAVEYTON</span>
+            </div>
+            <p class="text-xs font-bold text-ink/75 mt-0.5">No login • Zero personal data • Low data</p>
+          </div>
+        </button>
+
+        <!-- Anonymous local counter badge + Share button -->
+        <div class="flex items-center gap-2">
+          <div
+            class="px-2.5 py-1.5 rounded-2xl bg-beige border-2 border-ink text-xs font-extrabold flex items-center gap-1.5"
+            title="Anonymous session counter stored only on this device; no personal data is collected"
+          >
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-toyMint border border-ink"></span>
+            <span>Sessions: <strong id="anonSessionCount" class="text-forest">0</strong></span>
+          </div>
+          <button
+            type="button"
+            id="openShareBtn"
+            class="toy-btn btn-burnt px-3 py-1.5 text-xs sm:text-sm font-extrabold flex items-center gap-1.5"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span>Share / QR</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Bar for Play, Join Community Change, and Privacy/Terms -->
+      <nav class="flex items-center gap-1.5 mt-3 pt-2.5 border-t-2 border-beigeDeep overflow-x-auto" aria-label="Game sections">
+        <button type="button" data-nav="play" class="nav-pill active-tab px-3.5 py-1.5 rounded-xl border-2 border-ink text-xs sm:text-sm font-extrabold whitespace-nowrap transition-all">
+          Sort Game
+        </button>
+        <button type="button" data-nav="join" class="nav-pill px-3.5 py-1.5 rounded-xl bg-beige border-2 border-ink text-xs sm:text-sm font-extrabold whitespace-nowrap transition-all">
+          Join Change (Daveyton)
+        </button>
+        <button type="button" data-nav="privacy" class="nav-pill px-3.5 py-1.5 rounded-xl bg-beige border-2 border-ink text-xs sm:text-sm font-extrabold whitespace-nowrap transition-all">
+          Zero-PII &amp; Terms
+        </button>
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main id="mainContent" class="flex-1 flex flex-col">
+
+      <!-- SCREEN 1: WELCOME & HOW TO PLAY -->
+      <section id="screenWelcome" class="space-y-4 animate-pop">
+        <div class="toy-card p-5 sm:p-6 relative overflow-hidden">
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <div class="flex-1 text-center sm:text-left">
+              <span class="inline-block px-3 py-1 rounded-full bg-toySky/30 border-2 border-ink text-xs font-extrabold text-ink mb-2">
+                GRADE 5 &amp; FAMILY WASTE ADVENTURE
+              </span>
+              <h1 class="font-display text-3xl sm:text-4xl font-bold text-forest leading-tight">
+                Sort Daveyton Household Waste!
+              </h1>
+              <p class="text-base sm:text-lg font-bold text-ink/85 mt-2">
+                Match everyday items into the right bin, read quick <strong>"Why this bin?"</strong> tips, and aim for <strong>80% or higher</strong> in Round 2!
+              </p>
+            </div>
+
+            <!-- Friendly Chunky Vector Mascot Trio -->
+            <div class="w-36 h-32 rounded-3xl bg-crisp border-[3px] border-ink shadow-[0_4px_0_#1E2923] flex items-center justify-center shrink-0 animate-float">
+              <svg width="124" height="108" viewBox="0 0 124 108" fill="none" aria-hidden="true">
+                <!-- Left Recycle Friend -->
+                <rect x="10" y="34" width="32" height="54" rx="10" fill="#38BDF8" stroke="#1E2923" stroke-width="3"/>
+                <rect x="7" y="27" width="38" height="10" rx="5" fill="#7DD3FC" stroke="#1E2923" stroke-width="3"/>
+                <circle cx="21" cy="54" r="2.5" fill="#1E2923"/>
+                <circle cx="31" cy="54" r="2.5" fill="#1E2923"/>
+                <path d="M23 61C25 63.5 27 63.5 29 61" stroke="#1E2923" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Center Compost Friend -->
+                <rect x="46" y="24" width="32" height="64" rx="10" fill="#34D399" stroke="#1E2923" stroke-width="3"/>
+                <rect x="43" y="17" width="38" height="10" rx="5" fill="#6EE7B7" stroke="#1E2923" stroke-width="3"/>
+                <circle cx="57" cy="46" r="2.5" fill="#1E2923"/>
+                <circle cx="67" cy="46" r="2.5" fill="#1E2923"/>
+                <path d="M58 53C60.5 56 63.5 56 66 53" stroke="#1E2923" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Right General Friend -->
+                <rect x="82" y="38" width="32" height="50" rx="10" fill="#FACC15" stroke="#1E2923" stroke-width="3"/>
+                <rect x="79" y="31" width="38" height="10" rx="5" fill="#FDE047" stroke="#1E2923" stroke-width="3"/>
+                <circle cx="93" cy="58" r="2.5" fill="#1E2923"/>
+                <circle cx="103" cy="58" r="2.5" fill="#1E2923"/>
+                <path d="M95 65C97 67 99 67 101 65" stroke="#1E2923" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Sparkles -->
+                <circle cx="18" cy="14" r="4" fill="#D95D1E" stroke="#1E2923" stroke-width="2"/>
+                <circle cx="106" cy="16" r="3.5" fill="#FB7185" stroke="#1E2923" stroke-width="2"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 3-Bin Visual Overview Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-5">
+            <div class="toy-white-card p-3 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-1.5">
+              <span class="w-10 h-10 rounded-2xl bg-toySky/35 border-2 border-ink flex items-center justify-center shrink-0">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1E2923" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>
+                </svg>
+              </span>
+              <div>
+                <p class="font-display font-bold text-base text-ink leading-tight">Dry Recyclables</p>
+                <p class="text-xs font-bold text-ink/75">Clean bottles, cans &amp; dry paper</p>
+              </div>
+            </div>
+
+            <div class="toy-white-card p-3 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-1.5">
+              <span class="w-10 h-10 rounded-2xl bg-toyMint/40 border-2 border-ink flex items-center justify-center shrink-0">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1E2923" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+              </span>
+              <div>
+                <p class="font-display font-bold text-base text-ink leading-tight">Organic / Compost</p>
+                <p class="text-xs font-bold text-ink/75">Fruit peels, veggie scraps &amp; tea bags</p>
+              </div>
+            </div>
+
+            <div class="toy-white-card p-3 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-1.5">
+              <span class="w-10 h-10 rounded-2xl bg-toySun/45 border-2 border-ink flex items-center justify-center shrink-0">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1E2923" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>
+                </svg>
+              </span>
+              <div>
+                <p class="font-display font-bold text-base text-ink leading-tight">General Waste</p>
+                <p class="text-xs font-bold text-ink/75">Greasy wrappers &amp; soiled items</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary CTA -->
+          <div class="mt-6 flex flex-col sm:flex-row gap-3">
+            <button
+              type="button"
+              id="startRound1Btn"
+              class="toy-btn btn-burnt flex-1 py-4 px-6 font-display text-xl sm:text-2xl font-bold tracking-wide flex items-center justify-center gap-2.5"
+            >
+              <span>Start Round 1</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Friendly Tip Banner -->
+        <div class="toy-white-card p-3.5 flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-burnt/15 border-2 border-ink flex items-center justify-center shrink-0 font-display font-bold text-burnt text-lg">!</span>
+          <p class="text-xs sm:text-sm font-bold text-ink/85">
+            <strong>Tip for Daveyton homes:</strong> Food-soiled or greasy packaging can spoil clean recycling—check each <strong>"Why this bin?"</strong> card to master Round 2!
+          </p>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: ACTIVE 3-BIN SORTING & INSTANT "WHY THIS BIN?" FEEDBACK -->
+      <section id="screenGame" class="hidden space-y-3.5">
+        <!-- Round & Progress Bar -->
+        <div class="toy-white-card p-3.5">
+          <div class="flex items-center justify-between gap-2 text-xs sm:text-sm font-extrabold mb-2">
+            <span class="px-3 py-1 rounded-full bg-forest text-white border-2 border-ink" id="roundBadge">Round 1 of 2</span>
+            <span class="text-ink" id="itemCounterText">Item 1 of 10</span>
+            <span class="px-3 py-1 rounded-full bg-beige border-2 border-ink text-forest" id="liveScoreText">Score: 0/0</span>
+          </div>
+          <div class="w-full h-3.5 rounded-full bg-beige border-2 border-ink overflow-hidden">
+            <div id="progressBarFill" class="h-full bg-burnt transition-all duration-300 rounded-full" style="width: 10%;"></div>
+          </div>
+        </div>
+
+        <!-- Item Showcase Card -->
+        <div id="itemCard" class="toy-card p-5 text-center animate-pop">
+          <span class="inline-block px-3 py-0.5 rounded-full bg-crisp border-2 border-ink text-xs font-extrabold text-forest mb-2">
+            EVERYDAY DAVEYTON ITEM
+          </span>
+
+          <!-- Custom Vector Illustration Stage -->
+          <div id="itemIllustration" class="w-32 h-32 mx-auto my-2 rounded-3xl bg-crisp border-[3px] border-ink shadow-[0_4px_0_#1E2923] flex items-center justify-center animate-float">
+            <!-- SVG injected dynamically -->
+          </div>
+
+          <h2 id="itemName" class="font-display text-2xl sm:text-3xl font-bold text-ink mt-2">
+            Clean Plastic Cold Drink Bottle
+          </h2>
+          <p id="itemClue" class="text-sm sm:text-base font-bold text-ink/80 mt-1 max-w-md mx-auto">
+            Rinsed empty 2L fizzy drink bottle from family lunch.
+          </p>
+        </div>
+
+        <!-- 3 Tactile Bin Selector Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="binButtonsGrid">
+          <button
+            type="button"
+            data-bin="dry"
+            class="bin-card bg-sky-100 p-3.5 flex sm:flex-col items-center sm:justify-center gap-3 sm:gap-2 text-left sm:text-center"
+          >
+            <div class="w-12 h-12 rounded-2xl bg-toySky border-[2.5px] border-ink flex items-center justify-center shrink-0">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1E2923" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>
+              </svg>
+            </div>
+            <div>
+              <span class="font-display text-base sm:text-lg font-bold text-ink block leading-tight">Dry Recyclables</span>
+              <span class="text-xs font-bold text-ink/75">Clean &amp; dry</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            data-bin="organic"
+            class="bin-card bg-emerald-100 p-3.5 flex sm:flex-col items-center sm:justify-center gap-3 sm:gap-2 text-left sm:text-center"
+          >
+            <div class="w-12 h-12 rounded-2xl bg-toyMint border-[2.5px] border-ink flex items-center justify-center shrink-0">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1E2923" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+              </svg>
+            </div>
+            <div>
+              <span class="font-display text-base sm:text-lg font-bold text-ink block leading-tight">Organic / Compost</span>
+              <span class="text-xs font-bold text-ink/75">Food &amp; garden</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            data-bin="general"
+            class="bin-card bg-amber-100 p-3.5 flex sm:flex-col items-center sm:justify-center gap-3 sm:gap-2 text-left sm:text-center"
+          >
+            <div class="w-12 h-12 rounded-2xl bg-toySun border-[2.5px] border-ink flex items-center justify-center shrink-0">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1E2923" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>
+              </svg>
+            </div>
+            <div>
+              <span class="font-display text-base sm:text-lg font-bold text-ink block leading-tight">General Waste</span>
+              <span class="text-xs font-bold text-ink/75">Oily, mixed &amp; soiled</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Instant "Why this bin?" Feedback Card (Shown after choosing a bin) -->
+        <div id="feedbackCard" class="hidden toy-white-card p-4 sm:p-5 animate-pop">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span id="feedbackBadge" class="px-3 py-1 rounded-full border-2 border-ink font-display font-bold text-sm">
+                Awesome Sort!
+              </span>
+              <span class="font-display font-bold text-base sm:text-lg text-forest">Why this bin?</span>
+            </div>
+          </div>
+          <p id="feedbackText" class="text-sm sm:text-base font-bold text-ink/90 mt-2.5 leading-relaxed"></p>
+
+          <button
+            type="button"
+            id="nextItemBtn"
+            class="toy-btn btn-forest w-full mt-4 py-3.5 px-5 font-display text-lg sm:text-xl font-bold flex items-center justify-center gap-2"
+          >
+            <span id="nextItemLabel">Next Item</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: ROUND 1 SUMMARY & ROUND 2 CHALLENGE -->
+      <section id="screenRound1Summary" class="hidden space-y-4 animate-pop">
+        <div class="toy-card p-5 sm:p-6 text-center">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-toySun border-2 border-ink text-xs font-extrabold text-ink mb-2">
+            ROUND 1 COMPLETE
+          </span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-forest">
+            Great Sorting Warm-Up!
+          </h2>
+
+          <div class="toy-white-card p-4 my-4 max-w-md mx-auto">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-ink/65">Round 1 Accuracy</p>
+            <p id="r1AccuracyDisplay" class="font-display text-4xl sm:text-5xl font-bold text-burnt mt-1">70% (7/10)</p>
+            <div class="mt-3 px-3 py-2 rounded-2xl bg-beige border-2 border-ink text-xs sm:text-sm font-extrabold text-forest">
+              Round 2 Target: Reach <strong>80% or higher</strong> (at least 8/10)!
+            </div>
+          </div>
+
+          <p id="r1Encouragement" class="text-sm sm:text-base font-bold text-ink/85 max-w-lg mx-auto">
+            You saw how clean recyclables differ from greasy food wrappers and compostable peels. Ready to beat your score in Round 2?
+          </p>
+
+          <div class="mt-6 flex flex-col sm:flex-row gap-3">
+            <button
+              type="button"
+              id="playRound2Btn"
+              class="toy-btn btn-burnt flex-1 py-4 px-5 font-display text-xl font-bold"
+            >
+              Play Round 2 (≥80% Goal)
+            </button>
+            <button
+              type="button"
+              id="finishAfterR1Btn"
+              class="toy-btn btn-beige py-3.5 px-5 font-display text-base sm:text-lg font-bold"
+            >
+              Finish &amp; See Results
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: SESSION COMPLETE, JOIN COMMUNITY CHANGE & SHARE -->
+      <section id="screenComplete" class="hidden space-y-4 animate-pop">
+        <div class="toy-card p-5 sm:p-6">
+          <div class="text-center">
+            <span id="goalStatusPill" class="inline-block px-3.5 py-1 rounded-full bg-toyMint border-2 border-ink text-xs font-extrabold text-ink mb-2">
+              ≥80% ACCURACY GOAL REACHED!
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-forest">
+              Ka Boša! Sorting Session Complete
+            </h2>
+            <p class="text-sm font-bold text-ink/75 mt-1">
+              Anonymous session saved on this device only — zero names, emails, or personal data collected.
+            </p>
+          </div>
+
+          <!-- Round 1 vs Round 2 Comparison Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
+            <div class="toy-white-card p-3.5 text-center">
+              <p class="text-xs font-extrabold uppercase text-ink/65">Round 1 Score</p>
+              <p id="finalR1Score" class="font-display text-2xl sm:text-3xl font-bold text-ink mt-1">70% (7/10)</p>
+            </div>
+            <div class="toy-white-card p-3.5 text-center">
+              <p class="text-xs font-extrabold uppercase text-ink/65">Round 2 Score (Target ≥80%)</p>
+              <p id="finalR2Score" class="font-display text-2xl sm:text-3xl font-bold text-forest mt-1">Not played yet</p>
+            </div>
+          </div>
+
+          <!-- Post-Round "Join" Callout -> School Holiday Community Change -->
+          <div class="toy-white-card p-4 border-[3px] border-ink bg-crisp">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-burnt text-white text-xs font-extrabold mb-1">
+                  DAVEYTON REAL-WORLD ACTION
+                </span>
+                <h3 class="font-display text-xl font-bold text-ink">
+                  School Holiday Community Change
+                </h3>
+                <p class="text-xs sm:text-sm font-bold text-ink/80 mt-0.5">
+                  Learners and adults are welcome to join hands-on <strong>community clean-ups</strong> and <strong>planting gardens</strong> in Daveyton!
+                </p>
+              </div>
+              <button
+                type="button"
+                id="goToJoinFromCompleteBtn"
+                class="toy-btn btn-forest px-4 py-3 font-display text-base font-bold shrink-0"
+              >
+                Join Change →
+              </button>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4">
+            <button type="button" id="playAgainBtn" class="toy-btn btn-burnt py-3 px-4 font-display text-base font-bold">
+              Play Again
+            </button>
+            <button type="button" id="shareFromCompleteBtn" class="toy-btn btn-beige py-3 px-4 font-display text-base font-bold">
+              Share / QR Code
+            </button>
+            <button type="button" id="homeFromCompleteBtn" class="toy-btn btn-beige py-3 px-4 font-display text-base font-bold">
+              Back to Start
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- JOIN SECTION: SCHOOL HOLIDAY COMMUNITY CHANGE (DAVEYTON) -->
+      <section id="screenJoin" class="hidden space-y-4 animate-pop">
+        <div class="toy-card p-5 sm:p-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-toyMint border-2 border-ink text-xs font-extrabold text-ink mb-2">
+            JOIN THE CHANGE · DAVEYTON
+          </span>
+          <h2 class="font-display text-3xl font-bold text-forest leading-tight">
+            School Holiday Community Change
+          </h2>
+          <p class="text-sm sm:text-base font-bold text-ink/85 mt-2">
+            <strong>Learners &amp; Adults Welcome!</strong> Turn your sorting skills into real neighbourhood care across Daveyton during the school holidays—working together with families, school partners, and community leaders.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
+            <div class="toy-white-card p-4">
+              <div class="w-10 h-10 rounded-2xl bg-toySky/35 border-2 border-ink flex items-center justify-center mb-2">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2923" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-forest">1. Community Clean-Ups</h3>
+              <p class="text-xs sm:text-sm font-bold text-ink/80 mt-1">
+                Team up to clear litter from streets and public spots, prevent illegal dumping, and keep recyclable materials clean and separated.
+              </p>
+            </div>
+
+            <div class="toy-white-card p-4">
+              <div class="w-10 h-10 rounded-2xl bg-toyMint/40 border-2 border-ink flex items-center justify-center mb-2">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2923" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 10v12"/><path d="m12 22 4-4"/><path d="m12 22-4-4"/><path d="M7 10a5 5 0 0 1 10 0c0 2-1.5 3.5-3 4h-4c-1.5-.5-3-2-3-4Z"/>
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-forest">2. Planting Gardens</h3>
+              <p class="text-xs sm:text-sm font-bold text-ink/80 mt-1">
+                Help plant and care for clean, green community garden spaces so Daveyton has brighter, healthier places for everyone.
+              </p>
+            </div>
+          </div>
+
+          <!-- Zero-PII Pledge Counter (Optional anonymous tap, zero personal data) -->
+          <div class="toy-white-card p-4 bg-crisp">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-burnt">Zero Personal Data Pledge</p>
+            <p class="text-xs sm:text-sm font-bold text-ink/85 mt-1">
+              We never ask for names, phone numbers, or addresses inside EcoSort. Tap below to add or toggle an anonymous "I'm In!" count on this device—no personal details are collected inside the game.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 mt-3">
+              <button
+                type="button"
+                id="pledgeJoinBtn"
+                aria-pressed="false"
+                class="toy-btn btn-burnt px-4 py-2.5 font-display text-base font-bold"
+              >
+                I'm In! (Anonymous Count)
+              </button>
+              <span class="text-xs sm:text-sm font-extrabold text-forest bg-beige px-3 py-2 rounded-2xl border-2 border-ink">
+                Anonymous Headcount Here: <strong id="localJoinCount">0</strong>
+              </span>
+            </div>
+            <p id="pledgeToast" class="text-xs font-extrabold text-forest mt-2 hidden">
+              Awesome! Your anonymous "I'm In!" count on this device was updated (no names, phone numbers, or addresses stored).
+            </p>
+          </div>
+
+          <!-- Safety & Attendance Coordination Block -->
+          <div class="toy-white-card p-4 bg-crisp border-[3px] border-ink space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-forest text-white text-xs font-extrabold">
+                SAFETY &amp; ATTENDANCE COORDINATION
+              </span>
+              <span class="text-xs font-extrabold text-burnt">Daveyton On-Site Protocol</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-forest">
+              How We Track Attendance &amp; Keep Learners Safe Offline
+            </h3>
+            <ul class="space-y-1.5 text-xs sm:text-sm font-bold text-ink/85 list-disc pl-5">
+              <li>
+                <strong>Adult &amp; Partner Supervision:</strong> On-site clean-ups and garden planting sessions are supervised by community and school coordinators—<strong>Thenji Mdluli</strong> (Daveyton Community Leader) and <strong>Mam Faith</strong> (Grade 5 Teacher, Nqubela Primary School)—alongside responsible adults.
+              </li>
+              <li>
+                <strong>Group Headcounts &amp; Safe Check-In:</strong> Coordinators conduct group headcounts at arrival, during activities, and at pick-up so everyone is accounted for safely without needing personal profiles inside the game.
+              </li>
+              <li>
+                <strong>Offline Attendance &amp; Guardian Sign-Ins:</strong> Any formal attendance lists, emergency contact details, or parent/guardian permissions for learners are handled <strong>offline</strong> directly with community and school coordinators rather than typed or stored inside EcoSort.
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-4 flex flex-col sm:flex-row gap-3">
+            <button type="button" id="backToGameFromJoinBtn" class="toy-btn btn-forest flex-1 py-3.5 px-5 font-display text-lg font-bold">
+              Back to Sorting Game
+            </button>
+            <button type="button" id="shareFromJoinBtn" class="toy-btn btn-beige py-3.5 px-5 font-display text-lg font-bold">
+              Share Link / QR
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRIVACY & TERMS VIEW (Zero-PII + Under-18 & Media Terms Summary) -->
+      <section id="screenPrivacy" class="hidden space-y-4 animate-pop">
+        <div class="toy-card p-5 sm:p-6 space-y-3.5">
+          <span class="inline-block px-3 py-1 rounded-full bg-toySky/30 border-2 border-ink text-xs font-extrabold text-ink">
+            PRIVACY &amp; COMMUNITY TERMS
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-forest">
+            Zero-Login, Zero-PII &amp; Community Terms
+          </h2>
+
+          <div class="toy-white-card p-3.5 text-xs sm:text-sm font-bold text-ink/85 space-y-1.5">
+            <p class="font-display text-base font-bold text-forest">1. Zero Login &amp; Zero Personal Data</p>
+            <p>EcoSort does not require accounts, sign-ups, names, emails, phone numbers, or user IDs. Only anonymous aggregate counts (such as completed sessions and round accuracy) are kept locally/in-session.</p>
+          </div>
+
+          <div class="toy-white-card p-3.5 text-xs sm:text-sm font-bold text-ink/85 space-y-1.5">
+            <p class="font-display text-base font-bold text-forest">2. Under-18 Participants &amp; Community Media</p>
+            <p>For any person under the age of 18, a parent or guardian agrees to the EcoSort participation terms on their behalf. Any photos or videos taken during in-person community engagements or clean-ups may be used for media coverage in community engagements.</p>
+          </div>
+
+          <button type="button" id="backFromPrivacyBtn" class="toy-btn btn-burnt w-full py-3.5 px-5 font-display text-lg font-bold">
+            Return to EcoSort
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mt-5 pt-3 text-center text-xs font-bold text-ink/70">
+      EcoSort • Daveyton Grade 5 &amp; Family Waste-Sorting Game • Zero Personal Data Collected
+    </footer>
+  </div>
+
+  <!-- SHARE / QR CODE MODAL -->
+  <div
+    id="shareModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/55 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="shareModalTitle"
+  >
+    <div class="toy-white-card max-w-sm w-full p-5 text-center relative animate-pop">
+      <button
+        type="button"
+        id="closeShareModalBtn"
+        class="toy-btn btn-beige w-9 h-9 font-display font-bold text-lg flex items-center justify-center absolute top-3 right-3"
+        aria-label="Close share modal"
+      >
+        ×
+      </button>
+
+      <span class="inline-block px-3 py-0.5 rounded-full bg-toySun border-2 border-ink text-xs font-extrabold text-ink mb-2">
+        SHARE WITH DAVEYTON FAMILIES
+      </span>
+      <h2 id="shareModalTitle" class="font-display text-2xl font-bold text-forest">
+        Scan QR or Copy Link
+      </h2>
+      <p class="text-xs sm:text-sm font-bold text-ink/80 mt-1">
+        Share EcoSort on WhatsApp or in class—no login or personal details required!
+      </p>
+
+      <!-- Crisp Vector QR Code Graphic -->
+      <div class="my-4 p-3 rounded-2xl bg-beige border-[3px] border-ink inline-flex flex-col items-center">
+        <svg id="qrSvgCode" width="144" height="144" viewBox="0 0 144 144" fill="none" aria-label="EcoSort QR Code">
+          <rect width="144" height="144" rx="12" fill="#FFFFFF"/>
+          <!-- Top-left finder -->
+          <rect x="12" y="12" width="36" height="36" rx="6" fill="#1E2923"/>
+          <rect x="17" y="17" width="26" height="26" rx="4" fill="#FFFFFF"/>
+          <rect x="22" y="22" width="16" height="16" rx="2" fill="#1E5631"/>
+          <!-- Top-right finder -->
+          <rect x="96" y="12" width="36" height="36" rx="6" fill="#1E2923"/>
+          <rect x="101" y="17" width="26" height="26" rx="4" fill="#FFFFFF"/>
+          <rect x="106" y="22" width="16" height="16" rx="2" fill="#D95D1E"/>
+          <!-- Bottom-left finder -->
+          <rect x="12" y="96" width="36" height="36" rx="6" fill="#1E2923"/>
+          <rect x="17" y="101" width="26" height="26" rx="4" fill="#FFFFFF"/>
+          <rect x="22" y="106" width="16" height="16" rx="2" fill="#1E5631"/>
+          <!-- Data pattern blocks -->
+          <rect x="56" y="14" width="8" height="8" rx="2" fill="#1E2923"/>
+          <rect x="72" y="14" width="8" height="8" rx="2" fill="#1E2923"/>
+          <rect x="56" y="30" width="8" height="8" rx="2" fill="#1E5631"/>
+          <rect x="64" y="38" width="8" height="8" rx="2" fill="#1E2923"/>
+          <rect x="80" y="30" width="8" height="8" rx="2" fill="#D95D1E"/>
+          <rect x="14" y="56" width="8" height="8" rx="2" fill="#1E2923"/>
+          <rect x="30" y="64" width="8" height="8" rx="2" fill="#1E2923"/>
+          <rect x="46" y="56" width="8" height="8" rx="2" fill="#1E5631"/>
+          <rect x="62" y="62" width="20" height="20" rx="5" fill="#F6EFE2" stroke="#1E2923" stroke-width="2.5"/>
+          <circle cx="72" cy="72" r="4.5" fill="#1E5631"/>
+          <rect x="96" y="56" width="8" height="8" rx="2" fill="#1E2923"/>
+          <rect x="112" y="64" width="8" height="8" rx="2" fill="#D95D1E"/>
+          <rect x="124" y="72" width="8" height="8" rx="2" fill="#1E2923"/>
+          <rect x="56" y="96" width="8" height="8" rx="2" fill="#1E2923"/>
+          <rect x="72" y="96" width="8" height="8" rx="2" fill="#D95D1E"/>
+          <rect x="88" y="104" width="8" height="8" rx="2" fill="#1E2923"/>
+          <rect x="64" y="112" width="8" height="8" rx="2" fill="#1E5631"/>
+          <rect x="104" y="104" width="8" height="8" rx="2" fill="#1E2923"/>
+          <rect x="120" y="116" width="12" height="12" rx="3" fill="#1E5631"/>
+        </svg>
+        <span class="text-[11px] font-extrabold text-ink/75 mt-1">EcoSort Browser Game</span>
+      </div>
+
+      <div class="bg-beige border-2 border-ink rounded-2xl px-3 py-2 text-xs font-bold text-ink/85 truncate mb-3" id="shareUrlPreview">
+        https://ecosort.daveyton.local/play
+      </div>
+
+      <button
+        type="button"
+        id="copyLinkBtn"
+        class="toy-btn btn-forest w-full py-3 px-4 font-display text-lg font-bold"
+      >
+        Copy Game Link
+      </button>
+      <p id="copyStatusMsg" class="text-xs font-extrabold text-forest mt-2 hidden">
+        Game link copied! Ready to paste and share.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ECOSORT GAME DATA & STATE (Strict Zero-PII: Only anonymous local counts)
+    // =========================================================================
+    const ITEMS = [
+      {
+        id: 'plastic-bottle',
+        name: 'Clean Plastic Cold Drink Bottle',
+        clue: 'Rinsed empty plastic bottle from family lunch.',
+        bin: 'dry',
+        binLabel: 'Dry Recyclables',
+        why: 'Clean, empty plastic cold drink bottles go into Dry Recyclables! Rinsing out sticky drinks stops pests and keeps plastic ready for recycling.'
+      },
+      {
+        id: 'banana-peels',
+        name: 'Banana & Vegetable Peels',
+        clue: 'Fruit skins and veggie trimmings from cooking at home.',
+        bin: 'organic',
+        binLabel: 'Organic / Compost',
+        why: 'Banana and vegetable peels are natural food scraps that belong in Organic / Compost—they break down into rich soil instead of rotting in general rubbish.'
+      },
+      {
+        id: 'greasy-wrapper',
+        name: 'Greasy Food Wrapper',
+        clue: 'Oily takeaway or snack wrapper with food marks.',
+        bin: 'general',
+        binLabel: 'General Waste',
+        why: 'Greasy or food-soiled wrappers go into General Waste because oil and food stains can spoil clean paper and plastic recycling.'
+      },
+      {
+        id: 'maize-meal-bag',
+        name: 'Empty Maize Meal Bag',
+        clue: 'Shaken-out pap/maize meal bag with no wet food inside.',
+        bin: 'dry',
+        binLabel: 'Dry Recyclables',
+        why: 'When shaken clean and dry, empty maize meal bags belong in Dry Recyclables! Just make sure there is no wet food or moisture inside.'
+      },
+      {
+        id: 'rooibos-tea-bags',
+        name: 'Used Rooibos Tea Bags',
+        clue: 'Steeped rooibos tea bags from morning or afternoon tea.',
+        bin: 'organic',
+        binLabel: 'Organic / Compost',
+        why: 'Used rooibos tea bags belong in Organic / Compost! They are plant-based and break down naturally when composted.'
+      },
+      {
+        id: 'cold-drink-can',
+        name: 'Empty Cold Drink Can',
+        clue: 'Rinsed aluminium or tin cold drink can.',
+        bin: 'dry',
+        binLabel: 'Dry Recyclables',
+        why: 'Empty cold drink cans go straight into Dry Recyclables! Metal cans are super valuable to recycle when kept clean and dry.'
+      },
+      {
+        id: 'apple-cores-scraps',
+        name: 'Fruit Cores & Kitchen Scraps',
+        clue: 'Apple cores, orange rinds, and chopped food bits.',
+        bin: 'organic',
+        binLabel: 'Organic / Compost',
+        why: 'Fruit cores and kitchen scraps belong in Organic / Compost—turning kitchen leftovers into compost helps gardens grow healthy.'
+      },
+      {
+        id: 'soiled-nappy-wrapper',
+        name: 'Food-Soiled Foil Chip Packet',
+        clue: 'Crinkled chip packet coated with oil and crumbs.',
+        bin: 'general',
+        binLabel: 'General Waste',
+        why: 'Oily, food-soiled snack wrappers belong in General Waste so they do not contaminate clean recyclables.'
+      },
+      {
+        id: 'clean-cardboard-box',
+        name: 'Clean Dry Cereal / Pasta Box',
+        clue: 'Flat, dry cardboard box with no food spills.',
+        bin: 'dry',
+        binLabel: 'Dry Recyclables',
+        why: 'Clean, dry cardboard boxes belong in Dry Recyclables! Flattening them also saves space in the bin.'
+      },
+      {
+        id: 'garden-leaves',
+        name: 'Dry Leaves & Garden Trimmings',
+        clue: 'Fallen yard leaves and soft garden cuttings.',
+        bin: 'organic',
+        binLabel: 'Organic / Compost',
+        why: 'Dry leaves and soft garden trimmings belong in Organic / Compost—great for composting and keeping Daveyton yards tidy.'
+      }
+    ];
+
+    // Custom chunky vector illustrations per item
+    function getItemSvg(id) {
+      switch (id) {
+        case 'plastic-bottle':
+          return `<svg width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+            <rect x="37" y="10" width="14" height="8" rx="3" fill="#D95D1E" stroke="#1E2923" stroke-width="3"/>
+            <path d="M38 18L29 30V72C29 75.5 31.8 78 35.3 78H52.7C56.2 78 59 75.5 59 72V30L50 18H38Z" fill="#7DD3FC" stroke="#1E2923" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="29" y="40" width="30" height="20" fill="#38BDF8" stroke="#1E2923" stroke-width="2.5"/>
+            <path d="M36 47H52M36 53H48" stroke="#1E2923" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+        case 'banana-peels':
+          return `<svg width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+            <path d="M22 62C24 34 40 20 62 18C56 36 46 52 28 66L22 62Z" fill="#FACC15" stroke="#1E2923" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M32 65C42 44 54 30 68 24C64 42 54 56 38 68L32 65Z" fill="#FDE047" stroke="#1E2923" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M58 18L65 13" stroke="#1E2923" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`;
+        case 'greasy-wrapper':
+          return `<svg width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+            <path d="M20 26L44 18L68 28L62 64L42 70L24 60L20 26Z" fill="#FDE68A" stroke="#1E2923" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="38" cy="40" r="6" fill="#D95D1E" opacity="0.65"/>
+            <circle cx="52" cy="52" r="5" fill="#D95D1E" opacity="0.55"/>
+            <path d="M30 52L48 34" stroke="#D95D1E" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+          </svg>`;
+        case 'maize-meal-bag':
+          return `<svg width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+            <rect x="24" y="16" width="40" height="56" rx="8" fill="#FACC15" stroke="#1E2923" stroke-width="3"/>
+            <path d="M24 26H64" stroke="#1E2923" stroke-width="3"/>
+            <circle cx="44" cy="48" r="11" fill="#FFFDF9" stroke="#1E2923" stroke-width="2.5"/>
+            <path d="M40 48H48M44 44V52" stroke="#1E5631" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`;
+        case 'rooibos-tea-bags':
+          return `<svg width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+            <path d="M24 42H48V68H24V42Z" rx="5" fill="#D95D1E" stroke="#1E2923" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M42 34H66V60H42V34Z" fill="#C2410C" stroke="#1E2923" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M36 42C36 24 54 24 54 34" stroke="#1E2923" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="49" y="14" width="10" height="8" rx="2" fill="#FFFDF9" stroke="#1E2923" stroke-width="2.5"/>
+          </svg>`;
+        case 'cold-drink-can':
+          return `<svg width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+            <rect x="28" y="18" width="32" height="52" rx="7" fill="#FB7185" stroke="#1E2923" stroke-width="3"/>
+            <rect x="26" y="16" width="36" height="7" rx="3.5" fill="#E2E8F0" stroke="#1E2923" stroke-width="2.5"/>
+            <rect x="26" y="65" width="36" height="7" rx="3.5" fill="#E2E8F0" stroke="#1E2923" stroke-width="2.5"/>
+            <circle cx="44" cy="44" r="9" fill="#FFFDF9" stroke="#1E2923" stroke-width="2.5"/>
+          </svg>`;
+        case 'apple-cores-scraps':
+          return `<svg width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+            <path d="M28 24H60C54 36 54 52 60 64H28C34 52 34 36 28 24Z" fill="#84CC16" stroke="#1E2923" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M26 24H62M26 64H62" stroke="#1E2923" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="44" cy="44" r="3" fill="#1E2923"/>
+          </svg>`;
+        case 'soiled-nappy-wrapper':
+          return `<svg width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+            <path d="M18 32L32 22L44 30L56 20L70 32L64 60L46 68L26 62L18 32Z" fill="#FCA5A5" stroke="#1E2923" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M30 40L58 52M54 36L34 56" stroke="#D95D1E" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+        case 'clean-cardboard-box':
+          return `<svg width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+            <rect x="20" y="20" width="48" height="48" rx="8" fill="#E6C9A2" stroke="#1E2923" stroke-width="3"/>
+            <path d="M20 34H68" stroke="#1E2923" stroke-width="2.5"/>
+            <rect x="30" y="42" width="28" height="14" rx="4" fill="#FFFDF9" stroke="#1E2923" stroke-width="2.5"/>
+          </svg>`;
+        default:
+          return `<svg width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+            <path d="M24 62C24 36 42 20 66 20C64 44 48 62 24 62Z" fill="#34D399" stroke="#1E2923" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M24 62L56 30" stroke="#1E2923" stroke-width="3" stroke-linecap="round"/>
+          </svg>`;
+      }
+    }
+
+    // Anonymous local storage keys (strictly aggregate counts only; zero personal data)
+    const STORAGE_KEYS = {
+      sessions: 'ecosort_anon_sessions_v1',
+      joins: 'ecosort_anon_joins_v1',
+      pledged: 'ecosort_anon_pledged_active_v1'
+    };
+
+    const state = {
+      round: 1, // 1 or 2
+      itemIndex: 0,
+      round1Score: 0,
+      round2Score: 0,
+      currentScore: 0,
+      answeredCurrent: false,
+      roundItems: [],
+      anonSessions: 0,
+      anonJoins: 0,
+      pledgedActive: false
+    };
+
+    function loadAnonymousCounters() {
+      try {
+        state.anonSessions = parseInt(localStorage.getItem(STORAGE_KEYS.sessions) || '0', 10) || 0;
+        state.anonJoins = parseInt(localStorage.getItem(STORAGE_KEYS.joins) || '0', 10) || 0;
+        state.pledgedActive = localStorage.getItem(STORAGE_KEYS.pledged) === '1';
+      } catch (err) {
+        state.anonSessions = 0;
+        state.anonJoins = 0;
+        state.pledgedActive = false;
+      }
+      updateCounterBadges();
+    }
+
+    function incrementAnonymousSessions() {
+      state.anonSessions += 1;
+      try {
+        localStorage.setItem(STORAGE_KEYS.sessions, String(state.anonSessions));
+      } catch (err) {
+        // Ignore storage errors in restricted modes
+      }
+      updateCounterBadges();
+    }
+
+    function toggleAnonymousJoin() {
+      if (!state.pledgedActive) {
+        state.anonJoins += 1;
+        state.pledgedActive = true;
+      } else {
+        state.anonJoins = Math.max(0, state.anonJoins - 1);
+        state.pledgedActive = false;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.joins, String(state.anonJoins));
+        localStorage.setItem(STORAGE_KEYS.pledged, state.pledgedActive ? '1' : '0');
+      } catch (err) {
+        // Ignore storage errors
+      }
+      updateCounterBadges();
+    }
+
+    function updateCounterBadges() {
+      const sessionEl = document.getElementById('anonSessionCount');
+      const joinEl = document.getElementById('localJoinCount');
+      const pledgeBtn = document.getElementById('pledgeJoinBtn');
+      if (sessionEl) sessionEl.textContent = String(state.anonSessions);
+      if (joinEl) joinEl.textContent = String(state.anonJoins);
+      if (pledgeBtn) {
+        pledgeBtn.setAttribute('aria-pressed', state.pledgedActive ? 'true' : 'false');
+        pledgeBtn.textContent = state.pledgedActive
+          ? "I'm In! ✓ (Tap to Undo)"
+          : "I'm In! (Anonymous Count)";
+      }
+    }
+
+    // =========================================================================
+    // SCREEN NAVIGATION & CORE GAMEPLAY FLOW
+    // =========================================================================
+    function showSection(sectionId) {
+      const screenIds = [
+        'screenWelcome',
+        'screenGame',
+        'screenRound1Summary',
+        'screenComplete',
+        'screenJoin',
+        'screenPrivacy'
+      ];
+
+      screenIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === sectionId) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      // Update active navigation tab styling
+      document.querySelectorAll('.nav-pill').forEach((pill) => {
+        const target = pill.getAttribute('data-nav');
+        const isPlayTab =
+          target === 'play' &&
+          ['screenWelcome', 'screenGame', 'screenRound1Summary', 'screenComplete'].includes(sectionId);
+        const isJoinTab = target === 'join' && sectionId === 'screenJoin';
+        const isPrivacyTab = target === 'privacy' && sectionId === 'screenPrivacy';
+
+        if (isPlayTab || isJoinTab || isPrivacyTab) {
+          pill.classList.add('active-tab');
+          pill.classList.remove('bg-beige');
+        } else {
+          pill.classList.remove('active-tab');
+          pill.classList.add('bg-beige');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function shuffleItems(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startRound(roundNumber) {
+      state.round = roundNumber;
+      state.itemIndex = 0;
+      state.currentScore = 0;
+      state.answeredCurrent = false;
+
+      if (roundNumber === 1) {
+        state.round1Score = 0;
+        state.round2Score = 0;
+        state.roundItems = [...ITEMS];
+      } else {
+        state.round2Score = 0;
+        // Shuffle order in Round 2 so learners apply sorting rules rather than memorising sequence
+        state.roundItems = shuffleItems(ITEMS);
+      }
+
+      document.getElementById('roundBadge').textContent = `Round ${roundNumber} of 2`;
+      renderCurrentItem();
+      showSection('screenGame');
+    }
+
+    function renderCurrentItem() {
+      const total = state.roundItems.length;
+      const item = state.roundItems[state.itemIndex];
+      state.answeredCurrent = false;
+
+      // Update progress header & bar
+      document.getElementById('itemCounterText').textContent = `Item ${state.itemIndex + 1} of ${total}`;
+      document.getElementById('liveScoreText').textContent = `Score: ${state.currentScore}/${state.itemIndex}`;
+      const progressPct = Math.round(((state.itemIndex + 1) / total) * 100);
+      document.getElementById('progressBarFill').style.width = `${progressPct}%`;
+
+      // Update item card content
+      const itemCard = document.getElementById('itemCard');
+      itemCard.classList.remove('animate-pop');
+      void itemCard.offsetWidth;
+      itemCard.classList.add('animate-pop');
+
+      document.getElementById('itemIllustration').innerHTML = getItemSvg(item.id);
+      document.getElementById('itemName').textContent = item.name;
+      document.getElementById('itemClue').textContent = item.clue;
+
+      // Reset bin buttons
+      document.querySelectorAll('.bin-card').forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove('bin-selected-correct', 'bin-selected-wrong', 'opacity-65');
+      });
+
+      // Hide feedback card until a bin is tapped
+      document.getElementById('feedbackCard').classList.add('hidden');
+    }
+
+    function handleBinChoice(selectedBin, clickedBtn) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+
+      const total = state.roundItems.length;
+      const item = state.roundItems[state.itemIndex];
+      const isCorrect = selectedBin === item.bin;
+
+      if (isCorrect) {
+        state.currentScore += 1;
+      }
+
+      // Highlight chosen and correct bins
+      document.querySelectorAll('.bin-card').forEach((btn) => {
+        btn.disabled = true;
+        const binType = btn.getAttribute('data-bin');
+        if (binType === item.bin) {
+          btn.classList.add('bin-selected-correct');
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.add('bin-selected-wrong');
+        } else {
+          btn.classList.add('opacity-65');
+        }
+      });
+
+      // Update live score counter
+      document.getElementById('liveScoreText').textContent = `Score: ${state.currentScore}/${state.itemIndex + 1}`;
+
+      // Configure instant "Why this bin?" feedback card
+      const badgeEl = document.getElementById('feedbackBadge');
+      const textEl = document.getElementById('feedbackText');
+      const nextLabelEl = document.getElementById('nextItemLabel');
+
+      if (isCorrect) {
+        badgeEl.textContent = 'Awesome Sort! ✓';
+        badgeEl.className = 'px-3 py-1 rounded-full border-2 border-ink bg-toyMint text-ink font-display font-bold text-sm';
+        textEl.textContent = item.why;
+      } else {
+        badgeEl.textContent = `Goes in ${item.binLabel}`;
+        badgeEl.className = 'px-3 py-1 rounded-full border-2 border-ink bg-toySun text-ink font-display font-bold text-sm';
+        textEl.textContent = `Good try! ${item.why}`;
+      }
+
+      if (state.itemIndex + 1 < total) {
+        nextLabelEl.textContent = 'Next Item';
+      } else {
+        nextLabelEl.textContent = state.round === 1 ? 'See Round 1 Score' : 'Finish Session';
+      }
+
+      const feedbackCard = document.getElementById('feedbackCard');
+      feedbackCard.classList.remove('hidden', 'animate-pop');
+      void feedbackCard.offsetWidth;
+      feedbackCard.classList.add('animate-pop');
+    }
+
+    function handleNextStep() {
+      const total = state.roundItems.length;
+      if (state.itemIndex + 1 < total) {
+        state.itemIndex += 1;
+        renderCurrentItem();
+        return;
+      }
+
+      // End of current round
+      if (state.round === 1) {
+        state.round1Score = state.currentScore;
+        const r1Pct = Math.round((state.round1Score / total) * 100);
+        document.getElementById('r1AccuracyDisplay').textContent = `${r1Pct}% (${state.round1Score}/${total})`;
+        document.getElementById('r1Encouragement').textContent =
+          r1Pct >= 80
+            ? 'Fantastic warm-up! You already hit 80%+—now test your skills with shuffled items in Round 2!'
+            : 'You saw how clean recyclables differ from greasy food wrappers and compostable peels. Ready to beat your score in Round 2?';
+        showSection('screenRound1Summary');
+      } else {
+        state.round2Score = state.currentScore;
+        finalizeSession();
+      }
+    }
+
+    function finalizeSession() {
+      const total = ITEMS.length;
+      const r1Pct = Math.round((state.round1Score / total) * 100);
+      document.getElementById('finalR1Score').textContent = `${r1Pct}% (${state.round1Score}/${total})`;
+
+      const goalPill = document.getElementById('goalStatusPill');
+      const r2El = document.getElementById('finalR2Score');
+
+      if (state.round2Score > 0 || state.round === 2) {
+        const r2Pct = Math.round((state.round2Score / total) * 100);
+        r2El.textContent = `${r2Pct}% (${state.round2Score}/${total})`;
+        if (r2Pct >= 80) {
+          goalPill.textContent = '≥80% ACCURACY GOAL REACHED!';
+          goalPill.className = 'inline-block px-3.5 py-1 rounded-full bg-toyMint border-2 border-ink text-xs font-extrabold text-ink mb-2';
+        } else {
+          goalPill.textContent = 'KEEP PRACTISING TOWARD ≥80%!';
+          goalPill.className = 'inline-block px-3.5 py-1 rounded-full bg-toySun border-2 border-ink text-xs font-extrabold text-ink mb-2';
+        }
+      } else {
+        r2El.textContent = 'Skipped Round 2';
+        goalPill.textContent = 'ROUND 1 COMPLETED';
+        goalPill.className = 'inline-block px-3.5 py-1 rounded-full bg-toySky/40 border-2 border-ink text-xs font-extrabold text-ink mb-2';
+      }
+
+      incrementAnonymousSessions();
+      showSection('screenComplete');
+    }
+
+    function openShareModal() {
+      const modal = document.getElementById('shareModal');
+      const urlPreview = document.getElementById('shareUrlPreview');
+      const copyStatus = document.getElementById('copyStatusMsg');
+      copyStatus.classList.add('hidden');
+
+      const shareUrl = window.location.href && window.location.href.startsWith('http')
+        ? window.location.href
+        : 'https://ecosort.daveyton.local/play';
+      urlPreview.textContent = shareUrl;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeShareModal() {
+      const modal = document.getElementById('shareModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyShareLink() {
+      const urlText = document.getElementById('shareUrlPreview').textContent || 'https://ecosort.daveyton.local/play';
+      const statusEl = document.getElementById('copyStatusMsg');
+
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = urlText;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'absolute';
+        tempInput.style.left = '-9999px';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        statusEl.textContent = 'Game link copied! Ready to share with family & classmates.';
+        statusEl.classList.remove('hidden');
+      } catch (err) {
+        statusEl.textContent = 'Select or copy the link above to share EcoSort.';
+        statusEl.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAnonymousCounters();
+
+      document.getElementById('brandHomeBtn').addEventListener('click', () => showSection('screenWelcome'));
+      document.getElementById('startRound1Btn').addEventListener('click', () => startRound(1));
+      document.getElementById('playRound2Btn').addEventListener('click', () => startRound(2));
+      document.getElementById('finishAfterR1Btn').addEventListener('click', () => {
+        state.round2Score = 0;
+        finalizeSession();
+      });
+      document.getElementById('nextItemBtn').addEventListener('click', handleNextStep);
+
+      document.querySelectorAll('.bin-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const bin = btn.getAttribute('data-bin');
+          handleBinChoice(bin, btn);
+        });
+      });
+
+      document.getElementById('playAgainBtn').addEventListener('click', () => startRound(1));
+      document.getElementById('homeFromCompleteBtn').addEventListener('click', () => showSection('screenWelcome'));
+      document.getElementById('goToJoinFromCompleteBtn').addEventListener('click', () => showSection('screenJoin'));
+      document.getElementById('backToGameFromJoinBtn').addEventListener('click', () => startRound(1));
+
+      document.querySelectorAll('.nav-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const target = pill.getAttribute('data-nav');
+          if (target === 'play') showSection('screenWelcome');
+          else if (target === 'join') showSection('screenJoin');
+          else if (target === 'privacy') showSection('screenPrivacy');
+        });
+      });
+      // Join pledge anonymous toggle button
+      document.getElementById('pledgeJoinBtn').addEventListener('click', () => {
+        toggleAnonymousJoin();
+        const toast = document.getElementById('pledgeToast');
+        toast.textContent = state.pledgedActive
+          ? 'Awesome! Your anonymous "I\'m In!" count on this device is ON (no names, phone numbers, or addresses stored).'
+          : 'Your anonymous "I\'m In!" count on this device was toggled off (no personal details stored).';
+        toast.classList.remove('hidden');
+      });
+
+      // Share modal buttons
+      document.getElementById('openShareBtn').addEventListener('click', openShareModal);
+      document.getElementById('shareFromCompleteBtn').addEventListener('click', openShareModal);
+      document.getElementById('shareFromJoinBtn').addEventListener('click', openShareModal);
+      document.getElementById('closeShareModalBtn').addEventListener('click', closeShareModal);
+      document.getElementById('copyLinkBtn').addEventListener('click', copyShareLink);
+
+      document.getElementById('shareModal').addEventListener('click', (e) => {
+        if (e.target.id === 'shareModal') closeShareModal();
+      });
+    });
+  </script>
+</body>
+</html>
